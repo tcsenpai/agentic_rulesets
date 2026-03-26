@@ -1,0 +1,129 @@
+# Cipher algorithms should be robust
+
+**Key:** `javascript:S5547`
+**Type:** VULNERABILITY
+**Severity:** CRITICAL
+**Status:** READY
+**Language:** JavaScript
+**Scope:** MAIN
+**Repository:** javascript
+
+**Clean Code Attribute:** TRUSTWORTHY (RESPONSIBLE)
+
+## Impacts
+
+- **SECURITY**: HIGH
+
+**Tags:** `cwe`, `privacy`
+
+## Introduction
+
+This vulnerability makes it possible that the cleartext of the encrypted message
+might be recoverable without prior knowledge of the key.
+
+## Root Cause
+
+Encryption algorithms are essential for protecting sensitive information and
+ensuring secure communication in various domains. They are used for several
+important reasons:
+
+- 
+Confidentiality, privacy, and intellectual property protection
+
+- 
+Security during transmission or on storage devices
+
+- 
+Data integrity, general trust, and authentication
+
+When selecting encryption algorithms, tools, or combinations, you should also
+consider two things:
+
+1. 
+No encryption is unbreakable.
+
+2. 
+The strength of an encryption algorithm is usually measured by the effort required to crack it within a reasonable time frame.
+
+For these reasons, as soon as cryptography is included in a project, it is
+important to choose encryption algorithms that are considered strong and secure
+by the cryptography community.
+
+### What is the potential impact?
+
+The cleartext of an encrypted message might be recoverable. Additionally, it
+might be possible to modify the cleartext of an encrypted message.
+
+Below are some real-world scenarios that illustrate some impacts of an attacker
+exploiting the vulnerability.
+
+#### Theft of sensitive data
+
+The encrypted message might contain data that is considered sensitive and should
+not be known to third parties.
+
+By using a weak algorithm the likelihood that an attacker might be able to
+recover the cleartext drastically increases.
+
+#### Additional attack surface
+
+By modifying the cleartext of the encrypted message it might be possible for an
+attacker to trigger other vulnerabilities in the code. Encrypted values are
+often considered trusted, since under normal circumstances it would not be
+possible for a third party to modify them.
+
+## Resources
+
+### Standards
+
+- 
+OWASP - [Top 10 2021 Category A2 - Cryptographic Failures](https://owasp.org/Top10/A02_2021-Cryptographic_Failures/)
+
+- 
+OWASP - [Top 10 2017 Category A3 - Sensitive Data Exposure](https://owasp.org/www-project-top-ten/2017/A3_2017-Sensitive_Data_Exposure)
+
+- 
+OWASP - [Top 10 2017 Category A6 - Security Misconfiguration](https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration)
+
+- 
+CWE - [CWE-327 - Use of a Broken or Risky Cryptographic Algorithm](https://cwe.mitre.org/data/definitions/327)
+
+- 
+STIG Viewer - [Application Security and
+Development: V-222396](https://stigviewer.com/stigs/application_security_and_development/2024-12-06/finding/V-222396) - The application must implement DoD-approved encryption to protect the confidentiality of remote access sessions.
+
+## How To Fix (Node.js)
+
+The following code contains examples of algorithms that are not considered
+highly resistant to cryptanalysis and thus should be avoided.
+
+#### Noncompliant code example
+
+```
+
+const crypto = require('crypto');
+
+crypto.createCipheriv("DES", key, iv); // Noncompliant
+
+```
+
+#### Compliant solution
+
+```
+
+const crypto = require('crypto');
+
+crypto.createCipheriv("AES-256-GCM", key, iv);
+
+```
+
+### How does this work?
+
+#### Use a secure algorithm
+
+It is highly recommended to use an algorithm that is currently considered secure
+by the cryptographic community. A common choice for such an algorithm is the
+Advanced Encryption Standard (AES).
+
+For block ciphers, it is not recommended to use algorithms with a block size
+that is smaller than 128 bits.

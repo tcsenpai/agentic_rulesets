@@ -1,0 +1,103 @@
+# Negated expressions should not be used in equality checks
+
+**Key:** `typescript:S7736`
+**Type:** BUG
+**Severity:** MINOR
+**Status:** READY
+**Language:** TypeScript
+**Scope:** MAIN
+**Repository:** typescript
+
+**Clean Code Attribute:** LOGICAL (INTENTIONAL)
+
+## Impacts
+
+- **RELIABILITY**: LOW
+- **MAINTAINABILITY**: LOW
+
+**Tags:** `confusing`, `pitfall`
+
+## Introduction
+
+This rule raises an issue when a negated expression is directly compared using equality operators (`===`, `!==`,
+`==`, `!=`).
+
+## Root Cause
+
+Using a negated expression in an equality check is almost always a logical error that leads to unexpected behavior.
+
+When you write `!foo === bar`, JavaScript parses this as `(!foo) === bar` due to operator precedence. This compares the
+boolean result of `!foo` with the value of `bar`, which is rarely the intended logic.
+
+For example, if `foo` is `"hello"` and `bar` is `"world"`, then `!foo === bar` becomes
+`false === "world"`, which evaluates to `false`. This is likely not what you wanted to check.
+
+This pattern usually occurs when developers:
+
+- 
+Intend to write `foo !== bar` but accidentally add the negation operator
+
+- 
+Want to negate the entire comparison but forget the parentheses: `!(foo === bar)`
+
+- 
+Misunderstand JavaScript’s operator precedence rules
+
+These mistakes can cause conditional statements to behave incorrectly, leading to bugs that are difficult to spot during code review.
+
+### What is the potential impact?
+
+This issue can cause logical errors in your application’s control flow. Conditional statements may not work as expected, potentially leading
+to:
+
+- 
+Incorrect branching in if-else statements
+
+- 
+Unexpected behavior in loops and filters
+
+- 
+Security vulnerabilities if the faulty logic affects authentication or authorization checks
+
+- 
+Data corruption if the logic controls data processing operations
+
+### How to fix?
+
+Replace the negated equality check with the correct inequality operator. Use `!==` instead of `!expression ===` and
+`===` instead of `!expression !==`.
+
+#### Non-compliant code example
+
+```
+
+if (!foo === bar) { // Noncompliant
+  // This compares (!foo) with bar
+  doSomething();
+}
+
+```
+
+#### Compliant code example
+
+```
+
+if (foo !== bar) {
+  // This correctly checks if foo is not equal to bar
+  doSomething();
+}
+
+```
+
+### Documentation
+
+- 
+[eslint-plugin-unicorn](https://github.com/sindresorhus/eslint-plugin-unicorn#readme) - Rule [no-negation-in-equality-check](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/HEAD/docs/rules/no-negation-in-equality-check.md)
+
+- 
+MDN - Operator Precedence - [Explains how
+JavaScript evaluates operators in different orders](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Operator_precedence)
+
+- 
+MDN - Equality Operators - [Documentation on
+JavaScript’s equality and inequality operators](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Equality)

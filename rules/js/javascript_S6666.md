@@ -1,0 +1,52 @@
+# Spread syntax should be used instead of "apply()"
+
+**Key:** `javascript:S6666`
+**Type:** CODE_SMELL
+**Severity:** MAJOR
+**Status:** READY
+**Language:** JavaScript
+**Scope:** MAIN
+**Repository:** javascript
+
+**Clean Code Attribute:** CONVENTIONAL (CONSISTENT)
+
+## Impacts
+
+- **MAINTAINABILITY**: MEDIUM
+
+## Root Cause
+
+The spread operator is a more concise and more readable way to pass arguments to a function that takes a variable number of arguments (variadic
+function). Prior to ES2015, the only way to call such functions with a variable number of arguments was to use the `.apply()` method.
+
+```
+
+foo.apply(undefined, args); // Noncompliant: use spread syntax instead of .apply()
+foo.apply(null, args); // Noncompliant: use spread syntax instead of .apply()
+obj.foo.apply(obj, args); // Noncompliant: use spread syntax instead of .apply()
+
+```
+
+Using `.apply()` is no longer necessary in such cases - replace it with a spread operator applied to the array of arguments.
+
+```
+
+foo( ...args);
+foo( ...args);
+obj.foo( ...args);
+
+```
+
+## Resources
+
+### Documentation
+
+- 
+[eslint](https://eslint.org) - Rule [prefer-spread](https://eslint.org/docs/latest/rules/prefer-spread)
+
+- 
+MDN web docs - [spread
+syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax#spread_in_function_calls)
+
+- 
+MDN web docs - [`apply()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/apply)

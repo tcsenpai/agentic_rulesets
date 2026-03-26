@@ -1,0 +1,55 @@
+# Constructor names should start with an upper case letter
+
+**Key:** `typescript:S2430`
+**Type:** CODE_SMELL
+**Severity:** CRITICAL
+**Status:** READY
+**Language:** TypeScript
+**Scope:** MAIN
+**Repository:** typescript
+
+**Clean Code Attribute:** IDENTIFIABLE (CONSISTENT)
+
+## Impacts
+
+- **MAINTAINABILITY**: HIGH
+
+**Tags:** `convention`
+
+## Root Cause
+
+By convention, constructor function names should start with an upper case letter as a reminder that they should be called with the `new`
+keyword.
+
+A function is considered to be a constructor when it sets all of its arguments as object properties, and returns no value.
+
+### Noncompliant code example
+
+```
+
+function person (firstName, middleInitial, lastName) {  // Noncompliant
+  this.firstName = firstName;
+  this.middleInitial = middleInitial;
+  this.lastName = lastName;
+}
+
+```
+
+### Compliant solution
+
+```
+
+function Person (firstName, middleInitial, lastName) {
+  this.firstName = firstName;
+  this.middleInitial = middleInitial;
+  this.lastName = lastName;
+}
+
+```
+
+## Resources
+
+### Documentation
+
+- 
+[eslint](https://eslint.org) - Rule [new-cap](https://eslint.org/docs/latest/rules/new-cap)

@@ -1,0 +1,127 @@
+# Logging should not be vulnerable to injection attacks
+
+**Key:** `jssecurity:S5145`
+**Type:** VULNERABILITY
+**Severity:** MINOR
+**Status:** READY
+**Language:** JavaScript
+**Scope:** MAIN
+**Repository:** jssecurity
+
+**Clean Code Attribute:** COMPLETE (INTENTIONAL)
+
+## Impacts
+
+- **SECURITY**: LOW
+
+**Tags:** `cwe`
+
+## Resources
+
+### Standards
+
+  - OWASP - [Top 10 2021 Category A3 - Injection](https://owasp.org/Top10/A03_2021-Injection/)
+
+  - OWASP - [Top 10 2021 Category A9 - Security Logging and
+  Monitoring Failures](https://owasp.org/Top10/A09_2021-Security_Logging_and_Monitoring_Failures/)
+
+  - OWASP - [Top 10 2017 Category A1 - Injection](https://owasp.org/www-project-top-ten/2017/A1_2017-Injection)
+
+  - OWASP - [Top 10 2017 Category A10 -
+  Insufficient Logging & Monitoring](https://owasp.org/www-project-top-ten/2017/A10_2017-Insufficient_Logging%2526Monitoring)
+
+  - CWE - [CWE-20 - Improper Input Validation](https://cwe.mitre.org/data/definitions/20)
+
+  - CWE - [CWE-117 - Improper Output Neutralization for Logs](https://cwe.mitre.org/data/definitions/117)
+
+  - STIG Viewer - [Application Security and
+  Development: V-222609](https://stigviewer.com/stigs/application_security_and_development/2024-12-06/finding/V-222609) - The application must not be subject to input handling vulnerabilities.
+
+## Root Cause
+
+Log injection occurs when an application fails to sanitize untrusted data used for logging.
+
+An attacker can forge log content to prevent an organization from being able to trace back malicious activities.
+
+### What is the potential impact?
+
+If an attacker can insert arbitrary data into a log file, the integrity of the chain of events being recorded can be compromised.
+  
+
+  This frequently occurs because attackers can inject the log entry separator of the logger framework, commonly newlines, and thus insert artificial
+  log entries.
+  
+
+  Other attacks could also occur requiring only field pollution, such as cross-site scripting (XSS) or code injection (for example, Log4Shell) if the
+  logged data is fed to other application components, which may interpret the injected data differently.
+  
+
+The focus of this rule is newline character replacement.
+
+#### Log Forge
+
+An attacker, able to create independent log entries by injecting log entry separators, inserts bogus data into a log file to conceal his malicious
+activities. This obscures the content for an incident response team to trace the origin of the breach as the indicators of compromise (IoCs) lead to
+fake application events.
+
+## How To Fix (Node.js)
+
+The following code is vulnerable to log injection as it constructs log entries using untrusted data. An attacker can leverage this to manipulate
+the chain of events being recorded.
+
+#### Noncompliant code example
+
+```
+
+const express = require('express');
+const app = express();
+
+app.get('/example', (req, res) => {
+    const data = req.query.data;
+    console.log("Data: " + data); // Noncompliant
+    res.send('OK');
+});
+
+```
+
+#### Compliant solution
+
+Specifically for JS, the easiest way to fix that vulnerability is to exclusively log objects instead of strings:
+
+```
+
+const express = require('express');
+const app = express();
+
+app.get('/example', (req, res) => {
+    const data = req.query.data;
+    const log = {'message': data, 'time': new Date()}
+    console.log(log);
+    res.send('OK');
+});
+
+```
+
+If this is not possible because of your use cases, remove CRLF characters:
+
+```
+
+const express = require('express');
+const app = express();
+
+app.get('/example', (req, res) => {
+    const data = req.query.data;
+    const sanitizedData = data.replace(/[\n\r]/g, "_");
+    console.log("Data: " + sanitizedData);
+    res.send('OK');
+});
+
+```
+
+### How does this work?
+
+Data used for logging should be content-restricted and typed. This can be done by validating the data content or sanitizing it.
+  
+
+  Validation and sanitization mainly revolve around preventing carriage return (CR) and line feed (LF) characters. However, further actions could be
+  required based on the application context and the logged data usage.

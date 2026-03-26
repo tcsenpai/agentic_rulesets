@@ -1,0 +1,54 @@
+# Destructuring syntax should be used for assignments
+
+**Key:** `javascript:S3514`
+**Type:** CODE_SMELL
+**Severity:** MINOR
+**Status:** READY
+**Language:** JavaScript
+**Scope:** MAIN
+**Repository:** javascript
+
+**Clean Code Attribute:** CLEAR (INTENTIONAL)
+
+## Impacts
+
+- **MAINTAINABILITY**: LOW
+
+**Tags:** `clumsy`, `es2015`
+
+## Root Cause
+
+ECMAScript 2015 introduced the ability to extract and assign multiple data points from an object or array simultaneously. This is called
+"destructuring", and it allows you to condense boilerplate code so you can concentrate on logic.
+
+This rule raises an issue when multiple pieces of data are extracted out of the same object or array and assigned to variables.
+
+### Noncompliant code example
+
+```
+
+function foo (obj1, obj2, array) {
+  var a = obj1.a;  // Noncompliant
+  var b = obj1.b;
+
+  var name = obj2.name;  // ignored; there's only one extraction-and-assignment
+
+  var zero = array[0];  // Noncompliant
+  var one = array[1];
+}
+
+```
+
+### Compliant solution
+
+```
+
+function foo (obj1, obj2, array) {
+  var {a, b} = obj1;
+
+  var {name} = obj2;  // this syntax works because var name and property name are the same
+
+  var [zero, one] = array;
+}
+
+```

@@ -1,0 +1,95 @@
+# Node.js built-in modules should be imported using the "node:" protocol
+
+**Key:** `javascript:S7772`
+**Type:** CODE_SMELL
+**Severity:** MINOR
+**Status:** READY
+**Language:** JavaScript
+**Scope:** MAIN
+**Repository:** javascript
+
+**Clean Code Attribute:** CONVENTIONAL (CONSISTENT)
+
+## Impacts
+
+- **MAINTAINABILITY**: MEDIUM
+
+**Tags:** `convention`, `import`, `nodejs`
+
+## Introduction
+
+This rule raises an issue when Node.js built-in modules are imported without using the `node:` protocol prefix.
+
+## Root Cause
+
+When importing Node.js built-in modules, using the `node:` protocol makes it explicitly clear that you’re importing a core Node.js
+module rather than a third-party package from npm.
+
+Without the `node:` prefix, it can be ambiguous whether `import fs from 'fs'` refers to the built-in file system module or a
+potential npm package named 'fs'. This ambiguity can lead to confusion, especially for developers who are new to a codebase or when reviewing
+code.
+
+The `node:` protocol was introduced in Node.js 12.20.0 and became the recommended approach for importing built-in modules. It provides
+several benefits:
+
+- 
+**Clarity**: Makes it immediately obvious that the import refers to a Node.js built-in module
+
+- 
+**Security**: Prevents potential confusion attacks where malicious packages could have names similar to built-in modules
+
+- 
+**Future-proofing**: Aligns with Node.js best practices and ESM standards
+
+- 
+**Consistency**: Creates a uniform way to reference all built-in modules
+
+This practice is particularly important in larger codebases where the distinction between built-in modules and external dependencies needs to be
+clear at a glance.
+
+### What is the potential impact?
+
+Using imports without the `node:` protocol can lead to confusion about whether a module is built-in or external. In rare cases, this
+could create security vulnerabilities if malicious packages with names similar to built-in modules are installed. The lack of explicit protocol also
+makes code less self-documenting and harder to understand for new team members.
+
+### How to fix?
+
+Add the `node:` prefix to ES6 import statements when importing Node.js built-in modules.
+
+#### Non-compliant code example
+
+```
+
+import fs from 'fs';
+import path from 'path';
+import { createServer } from 'http'; // Noncompliant
+
+```
+
+#### Compliant code example
+
+```
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { createServer } from 'node:http';
+
+```
+
+### Documentation
+
+- 
+[eslint-plugin-unicorn](https://github.com/sindresorhus/eslint-plugin-unicorn#readme) - Rule [prefer-node-protocol](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/HEAD/docs/rules/prefer-node-protocol.md)
+
+- 
+Node.js ESM Documentation - Node Imports - [Official Node.js documentation explaining the node:
+protocol for importing built-in modules](https://nodejs.org/api/esm.html#node-imports)
+
+- 
+Node.js Modules Documentation - [Complete reference for Node.js built-in modules and module system](https://nodejs.org/api/modules.html)
+
+### Standards
+
+- 
+ECMAScript Modules (ESM) - [ECMAScript specification for module syntax and semantics](https://tc39.es/ecma262/#sec-modules)

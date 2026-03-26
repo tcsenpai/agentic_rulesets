@@ -1,0 +1,97 @@
+# String formatting should be used correctly
+
+**Key:** `python:S3457`
+**Type:** CODE_SMELL
+**Severity:** MAJOR
+**Status:** READY
+**Language:** Python
+**Scope:** ALL
+**Repository:** python
+
+**Clean Code Attribute:** LOGICAL (INTENTIONAL)
+
+## Impacts
+
+- **MAINTAINABILITY**: MEDIUM
+
+**Tags:** `confusing`
+
+## How To Fix
+
+A `printf-`-style format string is a string that contains placeholders, which are replaced by values when the string is printed or
+logged. Mismatch in the format specifiers and the arguments provided can lead to incorrect strings being created.
+
+To avoid issues, a developer should ensure that the provided arguments match format specifiers.
+
+#### Noncompliant code example
+
+```
+
+"Error %(message)s" % {"message": "something failed", "extra": "some dead code"}  # Noncompliant. Remove the unused argument "extra" or add a replacement field.
+
+"Error: User {} has not been able to access []".format("Alice", "MyFile")  # Noncompliant. Remove 1 unexpected argument or add a replacement field.
+
+user = "Alice"
+resource = "MyFile"
+message = f"Error: User [user] has not been able to access [resource]"  # Noncompliant. Add replacement fields or use a normal string instead of an f-string.
+
+import logging
+logging.error("Error: User %s has not been able to access %s", "Alice")  # Noncompliant. Add 1 missing argument.
+
+```
+
+#### Compliant solution
+
+```
+
+"Error %(message)s" % {"message": "something failed"}
+
+"Error: User {} has not been able to access {}".format("Alice", "MyFile")
+
+user = "Alice"
+resource = "MyFile"
+message = f"Error: User {user} has not been able to access {resource}"
+
+import logging
+logging.error("Error: User %s has not been able to access %s", "Alice", "MyFile")
+
+```
+
+## Root Cause
+
+A format string is a string that contains placeholders, usually represented by special characters such as "%s" or "{}", depending on the technology
+in use. These placeholders are replaced by values when the string is printed or logged. Thus, it is required that a string is valid and arguments
+match replacement fields in this string.
+
+This applies to [the % operator](https://docs.python.org/3/tutorial/inputoutput.html#old-string-formatting), the [str.format](https://docs.python.org/3/tutorial/inputoutput.html#the-string-format-method) method, and loggers from the [logging](https://docs.python.org/3/library/logging.html) module. Internally, the latter use the `%-formatting`. The only
+difference is that they will log an error instead of raising an exception when the provided arguments are invalid.
+
+Formatted string literals (also called "f-strings"; available since Python 3.6) are generally simpler to use, and any syntax mistake will cause a
+failure at compile time. However, it is easy to forget curly braces, which will not lead to any detectable errors.
+
+This rule raises an issue when:
+
+  - A string formatted with `%` will not return the expected text because some arguments are unused.
+
+  - A string formatted with `str.format` will not return the expected string because some arguments are unused.
+
+  - An "f-string" doesn’t contain any replacement field, which probably means some curly braces are missing.
+
+  - Loggers will log an error because their message is not formatted properly.
+
+Rule [S2275](/organizations/kynesyslabs/rules?open=python%3AS2275&rule_key=python%3AS2275) covers cases where formatting a string will raise an exception.
+
+## Resources
+
+- [Python documentation - Format String Syntax](https://docs.python.org/3/library/string.html#format-string-syntax)
+
+  - [Python documentation - printf-style String
+  Formatting](https://docs.python.org/3/library/stdtypes.html#printf-style-string-formatting)
+
+  - [Python documentation - Loggers](https://docs.python.org/3/howto/logging.html#loggers)
+
+  - [Python
+  documentation - Using particular formatting styles throughout your application](https://docs.python.org/3/howto/logging-cookbook.html#using-particular-formatting-styles-throughout-your-application)
+
+  - [Python documentation - Formatted string
+  literals](https://docs.python.org/3/reference/lexical_analysis.html#formatted-string-literals)

@@ -1,0 +1,97 @@
+# Alternatives in regular expressions should be grouped when used with anchors
+
+**Key:** `javascript:S5850`
+**Type:** BUG
+**Severity:** MAJOR
+**Status:** READY
+**Language:** JavaScript
+**Scope:** MAIN
+**Repository:** javascript
+
+**Clean Code Attribute:** CLEAR (INTENTIONAL)
+
+## Impacts
+
+- **RELIABILITY**: MEDIUM
+
+**Tags:** `regex`, `type-dependent`
+
+## Root Cause
+
+Regular expressions are used for pattern matching within strings. They can be defined upon special characters, meaning symbols or metacharacters
+with a reserved meaning that convey specific instructions to the regex engine. These characters are not treated as literals but have special functions
+in defining patterns, among which stand out anchors and disjunctions.
+
+- 
+An anchor allows you to match positions in the input string rather than matching specific characters. Anchors help you identify specific locations
+within the string where a pattern should start (`^`) or end (`$`).
+
+- 
+A disjunction, also known as alternatives, represented by the vertical bar (`|`) allows you to specify multiple alternative patterns that
+the regex engine will attempt to match in the input string.
+
+Mixing anchors with alternatives in regular expressions can lead to confusion due to their precedence rules. Alternatives (`|`) have a
+lower precedence than anchors (`^` and `$`). As a result, if you don’t use non-capturing groups `(?:...)` to
+group the alternatives properly, the anchors might apply to the ends only rather than the entire disjunction, which could not be the initial
+intent.
+
+```
+
+const regex = /^a|b|c$/; // Noncompliant: '^' applies to 'a' and '$' applies to 'c'
+
+```
+
+You should group the disjunction with parentheses denoting non-capturing groups so that the anchors apply to all alternatives.
+
+```
+
+const regex = /^(?:a|b|c)$/;
+
+```
+
+Alternatively, you can distribute the anchors to each alternative of the disjunction.
+
+```
+
+const regex = /^a$|^b$|^c$/;
+
+```
+
+If the precedence of the operators is understood and the intention is to apply the anchors to only the ends, use parentheses to make it
+explicit.
+
+```
+
+const regex = /(?:^a)|b|(?:c$)/;
+
+```
+
+## Exceptions
+
+No issue will be raised for two-alternative patterns where the first alternative starts with `^` and the second ends with
+`$`. These are valid trimming idioms commonly used to match at the start OR end of strings.
+
+```
+
+const regex = /^\s+|\s+$/g; // Compliant by exception: matches whitespace at start or end
+const regex = /^foo|bar$/; // Compliant by exception: matches 'foo' at start or 'bar' at end
+
+```
+
+## Resources
+
+### Documentation
+
+- 
+MDN web docs - [Regular expressions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions)
+
+- 
+MDN web docs - [Assertions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Assertions)
+
+- 
+MDN web docs - [Disjunction:
+`|`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Disjunction)
+
+- 
+MDN web docs - [Non-capturing
+group: `(?:...)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Non-capturing_group)

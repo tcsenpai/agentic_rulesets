@@ -1,0 +1,75 @@
+# If statements should not be the only statement in else blocks
+
+**Key:** `javascript:S6660`
+**Type:** CODE_SMELL
+**Severity:** MAJOR
+**Status:** READY
+**Language:** JavaScript
+**Scope:** MAIN
+**Repository:** javascript
+
+**Clean Code Attribute:** CONVENTIONAL (CONSISTENT)
+
+## Impacts
+
+- **MAINTAINABILITY**: MEDIUM
+
+## Resources
+
+### Documentation
+
+- 
+[eslint](https://eslint.org) - Rule [no-lonely-if](https://eslint.org/docs/latest/rules/no-lonely-if)
+
+- 
+MDN web docs - [`if...else`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/if...else)
+
+## Root Cause
+
+When `if` is the only statement in the `else` block, it is better to use `else if` because it simplifies the code
+and makes it more readable.
+
+When using nested `if` statements, it can be difficult to keep track of the logic and understand the flow of the code. Using `else
+if` makes the code more concise and easier to follow.
+
+```
+
+if (condition1) {
+    // ...
+} else {
+    if (condition2) {  // Noncompliant: 'if' statement is the only statement in the 'else' block
+        // ...
+    }
+}
+
+if (condition3) {
+    // ...
+} else {
+    if (condition4) { // Noncompliant: 'if' statement is the only statement in the 'else' block
+        // ...
+    } else {
+        // ...
+    }
+}
+
+```
+
+Fix your code by using `else if` if the nested `if` is the only statement in the `else` block.
+
+```
+
+if (condition1) {
+    // ...
+} else if (condition2) {
+    // ...
+}
+
+if (condition3) {
+    // ...
+} else if (condition4) {
+    // ...
+} else {
+    // ...
+}
+
+```

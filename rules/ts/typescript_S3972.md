@@ -1,0 +1,62 @@
+# Conditionals should start on new lines
+
+**Key:** `typescript:S3972`
+**Type:** CODE_SMELL
+**Severity:** CRITICAL
+**Status:** READY
+**Language:** TypeScript
+**Scope:** MAIN
+**Repository:** typescript
+
+**Clean Code Attribute:** FORMATTED (CONSISTENT)
+
+## Impacts
+
+- **MAINTAINABILITY**: HIGH
+
+**Tags:** `suspicious`
+
+## Root Cause
+
+Placing an `if` statement on the same line as the closing `}` from a preceding `if`, `else`, or
+`else if` block can lead to confusion and potential errors.
+It may indicate a missing `else` statement or create ambiguity for maintainers who might fail to understand that the two statements are
+unconnected.
+
+The following code snippet is confusing:
+
+```
+
+if (condition1) {
+  // ...
+} if (condition2) {  // Noncompliant
+  //...
+}
+
+```
+
+Either the two conditions are unrelated and they should be visually separated:
+
+```
+
+if (condition1) {
+  // ...
+}
+
+if (condition2) {
+  //...
+}
+
+```
+
+Or they were supposed to be exclusive and you should use `else if` instead:
+
+```
+
+if (condition1) {
+  // ...
+} else if (condition2) {
+  //...
+}
+
+```
